@@ -38,8 +38,6 @@ Measured improvement from our changes (GPU in GMEM mode instead of `sysmem`): la
 - Never unlock the stock bootloader (`fastboot oem unlock`): the stock LK crashes on it. Not needed either.
 - The device is (practically) unbrickable thanks to Qualcomm EDL mode in the boot ROM, as long as you have your backup and the stock firmware.
 
-### About the firmware in the images
-`vendor.img` contains **proprietary Qualcomm/Lenovo firmware** (ADSP, Venus, Wi-Fi/BT, GPU zap shader) taken from the stock firmware of this device, plus the TAS5782M speaker tuning from the postmarketOS community. These files are not unit-specific (their hashes are identical across units). They remain the property of their respective owners; they are included only so the device works. If you are a rights holder and object, open an issue. If you'd rather build without redistributed firmware, follow [`docs/building.md`](docs/building.md) and extract it from your own device.
 
 ## Credits
 - [LineageOS](https://lineageos.org) and its mainline device family (`device/mainline/*`, `hardware/mainline/*`)

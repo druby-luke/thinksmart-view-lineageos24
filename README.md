@@ -29,7 +29,7 @@ Device tree, patches and our changes: **[druby-luke/tsv-lineage, branch `tsv-dev
 | **Mic-mute button and camera slider act as power button** (as on 15.1) | |
 | SELinux enforcing, root over ADB (userdebug) | |
 
-Measured improvement from our changes (GPU in GMEM mode instead of `sysmem`): launcher jank **48% → 16%**, Settings frame time median **19 → 12 ms**.
+Measured improvement from GMEM rendering alone: launcher jank **48% → 16%**, Settings frame time median **19 → 12 ms**; together with 0.5× animations: launcher **8%**, Settings **10 ms**.
 
 ## What this project adds on top of salaman/tsv-lineage
 
@@ -39,7 +39,7 @@ This project builds on [salaman/tsv-lineage](https://github.com/salaman/tsv-line
 | Improvement | Before | After |
 |---|---|---|
 | **Mic-mute button and camera slider work as power button** (new `tsv-buttons` service + SELinux policy + kernel wakeup patch), like on the old LOS 15.1 | buttons did nothing for the screen; could not wake the device | every press of the mute button / every slider movement turns the screen on or off, also from sleep |
-| **Faster graphics**: Mesa GMEM tile rendering on the Adreno 506 instead of the "sysmem" fallback | launcher 52% janky frames, p50 25 ms; Settings p50 19 ms | launcher **8%** janky frames, p50 **15 ms**; Settings p50 **10 ms** |
+| **Faster graphics**: Mesa GMEM tile rendering on the Adreno 506 instead of the "sysmem" fallback | launcher 48% janky frames, p50 24 ms; Settings p50 19 ms | GMEM alone: launcher **16%**, p50 **17 ms**; Settings p50 **12 ms** (together with 0.5× animations: launcher **8%**, Settings p50 **10 ms**) |
 | **Shorter animations (0.5×) and no window blur** as defaults | 1.0× animations, blur on | snappier feel, ~⅓ fewer frames per transition |
 | **Build fix** for current LineageOS 24 (timekeep patch already merged upstream) | build broke while applying patches | builds again on the current source |
 

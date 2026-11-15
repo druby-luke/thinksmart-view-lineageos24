@@ -31,6 +31,28 @@ Device tree, patches and our changes: **[druby-luke/tsv-lineage, branch `tsv-dev
 
 Measured improvement from our changes (GPU in GMEM mode instead of `sysmem`): launcher jank **48% → 16%**, Settings frame time median **19 → 12 ms**.
 
+## What this project adds on top of salaman/tsv-lineage
+
+This project builds on [salaman/tsv-lineage](https://github.com/salaman/tsv-lineage) (the LineageOS 24 port that first got Android 17 booting on this device). Our own work on top of it:
+
+### Improvements to the ROM (in [`tsv-dev`](https://github.com/druby-luke/tsv-lineage/tree/tsv-dev))
+| Improvement | Before | After |
+|---|---|---|
+| **Mic-mute button and camera slider work as power button** (new `tsv-buttons` service + SELinux policy + kernel wakeup patch), like on the old LOS 15.1 | buttons did nothing for the screen; could not wake the device | every press of the mute button / every slider movement turns the screen on or off, also from sleep |
+| **Faster graphics**: Mesa GMEM tile rendering on the Adreno 506 instead of the "sysmem" fallback | launcher 52% janky frames, p50 25 ms; Settings p50 19 ms | launcher **8%** janky frames, p50 **15 ms**; Settings p50 **10 ms** |
+| **Shorter animations (0.5×) and no window blur** as defaults | 1.0× animations, blur on | snappier feel, ~⅓ fewer frames per transition |
+| **Build fix** for current LineageOS 24 (timekeep patch already merged upstream) | build broke while applying patches | builds again on the current source |
+
+### Tooling and documentation (this repo)
+- **Complete flash tutorial** with mandatory full EDL backup, verification and the way back to 15.1
+- **`flash-clean.sh`**: flashes in the right order, **reads every partition back and compares hashes**, stops on any mismatch; supports updates without wiping data
+- **Hardware test kit** (`hwtest`, `hwdiff`, `hwstep`): 21 automatic checks + interactive tests, comparison against a LOS 15.1 baseline, regression detection
+- **Smoothness test** (`jank-test.sh`) to measure every optimization in numbers
+- **Backup verification** (`backup_verify.py`): double reading of the full eMMC, carving and comparing partitions
+- **Build on a separate PC over SSH** (`remote.sh`) and reproducible image sets (`make-flash-images.sh`)
+- **Ready-made, tested images** in the Releases (the upstream repo publishes none)
+- Documented findings: EDL route on LOS 24 (`fastboot oem reboot-edl`), mic-mute is a hardware switch without LED, `performance` governor causes a hard reset, client composition as a remaining bottleneck
+
 ## ⚠️ Read this first
 
 - **Only for the CD-18781Y with the stock partition layout.** Experimental, unofficial, no warranty.

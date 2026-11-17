@@ -7,3 +7,7 @@ avc: vendor_timekeep_app -> content_capture_service : service_manager { find}
 avc: dlkm_loader -> dlkm_loader : capability { sys_admin}
 svc: misctrl
 svc: exec 6 (/bin/rm -rf /data/misc/virtualizationservice)
+# Mesa probes optional legacy properties when libcamera starts EGL for the soft-ISP; upstream deliberately does not grant default_prop (device/mainline/common patch 0004).
+avc: hal_camera_default -> default_prop : file { read}
+# Same optional minigbm property probe, from cameraserver when the camera opens; the camera works without it.
+avc: cameraserver -> vendor_minigbm_prop : file { read}

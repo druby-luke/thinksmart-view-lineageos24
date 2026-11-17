@@ -1,0 +1,7 @@
+tools/local.env
+tests/reports/
+flash/
+private/
+backups/
+*.img
+*.log

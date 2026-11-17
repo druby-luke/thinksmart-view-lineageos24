@@ -48,6 +48,7 @@ This project builds on [salaman/tsv-lineage](https://github.com/salaman/tsv-line
 - **`flash-clean.sh`**: flashes in the right order, **reads every partition back and compares hashes**, stops on any mismatch; supports updates without wiping data
 - **Hardware test kit** (`hwtest`, `hwdiff`, `hwstep`): 21 automatic checks + interactive tests, comparison against a LOS 15.1 baseline, regression detection
 - **Smoothness test** (`jank-test.sh`) to measure every optimization in numbers
+- **Automatic build test** (`build-test.sh`): build → flash (no buttons, readback verified) → hardware, health, button and performance checks → PASS/WARN/FAIL against limits and the previous build; also as a Claude Code skill (`.claude/skills/tsv-build-test`)
 - **Backup verification** (`backup_verify.py`): double reading of the full eMMC, carving and comparing partitions
 - **Build on a separate PC over SSH** (`remote.sh`) and reproducible image sets (`make-flash-images.sh`)
 - **Ready-made, tested images** in the Releases (the upstream repo publishes none)

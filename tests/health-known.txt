@@ -1,0 +1,9 @@
+# Accepted findings: listed in health.txt, but not counted in the verdict. Add a line only after checking it is harmless.
+# avc: <source> -> <target> : <class> { <perms>}      (exactly as in health.txt, without the count)
+# svc: <init service name as printed>
+avc: vendor_timekeep_app -> netstats_service : service_manager { find}
+avc: vendor_timekeep_app -> gpu_service : service_manager { find}
+avc: vendor_timekeep_app -> content_capture_service : service_manager { find}
+avc: dlkm_loader -> dlkm_loader : capability { sys_admin}
+svc: misctrl
+svc: exec 6 (/bin/rm -rf /data/misc/virtualizationservice)

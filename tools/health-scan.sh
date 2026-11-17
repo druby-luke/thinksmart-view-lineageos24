@@ -60,4 +60,6 @@ put services_restarting "$(echo "$REST" | grep -o 'init.svc' | wc -l)"
 
 # our own daemon must be running
 put tsv_buttons_running "$([ "$(S getprop init.svc.vendor.tsv-buttons)" = running ] && echo 1 || echo 0)"
+# CPU power collapse disabled at boot (init.thinksmart.rc): expect 8 of 8 cores
+put cpuidle_collapse_off "$(S 'cat /sys/devices/system/cpu/cpu*/cpuidle/state1/disable' | grep -c '^1$')"
 echo "health details: $H"

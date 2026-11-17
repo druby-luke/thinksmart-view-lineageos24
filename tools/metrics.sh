@@ -32,6 +32,8 @@ for p in settings launcher3; do
   J=$(grep "android.$p: Janky frames" "$OUT/raw/jank.txt" | grep -oE '\(([0-9.]+)%' | tr -d '(%')
   P=$(grep "android.$p: 50th percentile" "$OUT/raw/jank.txt" | grep -oE '[0-9]+ms' | tr -d ms)
   P9=$(grep "android.$p: 90th percentile" "$OUT/raw/jank.txt" | grep -oE '[0-9]+ms' | tr -d ms)
+  F=$(grep "android.$p: Total frames rendered" "$OUT/raw/jank.txt" | grep -oE '[0-9]+$')
+  [ "${F:-0}" -lt 20 ] && { echo "  ($p: only ${F:-0} frames rendered, not measured)"; continue; }
   n=${p%3}; [ -n "$J" ] && put "jank_${n}_pct" "$J"; [ -n "$P" ] && put "${n}_p50_ms" "$P"; [ -n "$P9" ] && put "${n}_p90_ms" "$P9"
 done
 "$T/launch-test.sh" | tee "$OUT/raw/launch.txt"

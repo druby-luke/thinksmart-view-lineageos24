@@ -38,7 +38,7 @@ Still manual: how the screen looks (rendering glitches), speaker sound, the came
 
 ## A/B and diagnostic tools
 
-Used to measure the changes in this ROM. Most switch one thing at runtime, so both variants are measured on the same boot and the original state is restored at the end.
+Used to measure the changes in this ROM. They share `tools/lib.sh` (adb helpers, restore-on-exit including Ctrl-C, framework/HWC restart, drm_hwcomposer statistics, Kiosk Satellite helpers), so an interrupted run still leaves the device as it was. Most switch one thing at runtime, so both variants are measured on the same boot and the original state is restored at the end.
 
 | Tool | What |
 |---|---|
@@ -47,6 +47,7 @@ Used to measure the changes in this ROM. Most switch one thing at runtime, so bo
 | `tools/memab.sh <tag> [always\|madvise\|never]`, `tools/lruab.sh <tag>` | Memory A/B with the TsvBench memory scene: THP mode, MGLRU (reboot per block), reclaim/PSI/kswapd/kill counts. |
 | `tools/ioab.sh <tag>` | I/O scheduler A/B (mq-deadline vs BFQ): app starts and jank with a heavy write/read load in the blkio background group. |
 | `tools/scaleab.sh <tag>` | DPU scaler A/B (`vendor.hwc.drm.scale_with_gpu` 1/0) with drm_hwcomposer counters and DPU kernel errors. |
+| `tools/wifisoak.sh start [h] [s] \| status \| collect <tag>` | Wi-Fi long-run test that runs on the device itself (gateway ping, signal, association, driver errors). |
 | `tools/brightlog.sh <tag> [s] [h]` | Adaptive-brightness logger: raw ALS, lux, auto-brightness target, setting and real backlight per sample. |
 | `tools/ksab.sh <tag>`, `tools/ksdecay.sh`, `tools/kstrace.sh`, `tools/ksfdopt.sh` | Kiosk Satellite: renderer/WebView-mode A/B on the real app, slowdown-with-use check, perfetto trace + summary, freedreno debug options. |
 | `tools/mesa-overlay.sh on <libgallium_dri.so> \| off` | Try a Mesa driver build without flashing (bind mount, gone after a reboot). |

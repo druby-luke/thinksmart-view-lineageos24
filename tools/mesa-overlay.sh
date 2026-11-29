@@ -6,11 +6,9 @@
 # Restart the apps you test afterwards (the runner force-stops its app; Kiosk Satellite needs kill -9).
 # SurfaceFlinger and system_server keep the library they loaded at boot.
 set -euo pipefail
-P="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$P/tools/local.env" ] && . "$P/tools/local.env"; export ANDROID_SERIAL
-S() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
+. "$(dirname "$0")/lib.sh"; P="$TSV_P"
 V=/vendor/lib64/libgallium_dri.so; T=/data/local/tmp/libgallium_dri-test.so
-adb root >/dev/null 2>&1; adb wait-for-device
+adb_ready
 case "${1:-status}" in
   on)
     [ -f "${2:-}" ] || { echo "usage: $0 on <libgallium_dri.so>"; exit 2; }

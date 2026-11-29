@@ -7,11 +7,9 @@
 # Output: tests/reports/brightness/<tag>.csv
 set -u
 T="${1:?tag}"; I="${2:-10}"; H="${3:-6}"
-P="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$P/tools/local.env" ] && . "$P/tools/local.env"; export ANDROID_SERIAL
+. "$(dirname "$0")/lib.sh"; P="$TSV_P"
 O="$P/tests/reports/brightness/$T.csv"; mkdir -p "$(dirname "$O")"
-S() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
-adb root >/dev/null 2>&1; adb wait-for-device
+adb_ready
 [ "${AUTO:-0}" = 1 ] && S settings put system screen_brightness_mode 1
 ALS=$(S 'for d in /sys/bus/iio/devices/iio:device*; do [ -e $d/in_illuminance_raw ] && echo $d && break; done')
 BL=$(S 'ls -d /sys/class/backlight/* | head -1')

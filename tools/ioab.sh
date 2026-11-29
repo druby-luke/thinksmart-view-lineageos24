@@ -5,12 +5,10 @@
 # Output: tests/reports/ioab/<tag>.txt (restores the original scheduler at the end)
 set -u
 T="${1:?tag}"; ORDER="${2:-mq-deadline bfq mq-deadline bfq}"
-P="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$P/tools/local.env" ] && . "$P/tools/local.env"; export ANDROID_SERIAL
+. "$(dirname "$0")/lib.sh"; P="$TSV_P"
 L="$P/tests/reports/ioab/$T.txt"; mkdir -p "$(dirname "$L")"
-S() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
 Q=/sys/block/mmcblk0/queue/scheduler
-adb root >/dev/null 2>&1; adb wait-for-device
+adb_ready
 ORIG=$(S cat $Q | grep -oE '\[[a-z-]+\]' | tr -d '[]')
 BG=$(S 'for d in /dev/blkio/background /sys/fs/cgroup/blkio/background; do [ -d $d ] && echo $d && break; done')
 echo "tag=$T order=$ORDER scheduler was $ORIG, background group ${BG:-none}  $(S getprop ro.build.date)" | tee "$L"
@@ -33,7 +31,9 @@ chmod 755 /data/local/tmp/ioab.sh"
   sleep 5
 }
 load_stop() { S "pkill -f ioab[.]sh; sleep 1; pkill -x dd; rm -f /data/local/tmp/ioab-*" ; }
-S svc power stayon true; S input keyevent KEYCODE_WAKEUP
+on_exit "S \"echo $ORIG > $Q\"; say \"scheduler restored\""
+on_exit load_stop
+stayon
 for sch in $ORDER; do
   S "echo $sch > $Q"; [ "$sch" = bfq ] && S "echo 0 > /sys/block/mmcblk0/queue/iosched/slice_idle"
   now=$(S cat $Q | grep -oE '\[[a-z-]+\]')
@@ -46,5 +46,3 @@ for sch in $ORDER; do
   "$P/tools/jank-test.sh" 2>&1 | grep -iE "jank|percentile|frames" | head -10 | sed 's/^/  /' | tee -a "$L"
   load_stop
 done
-S "echo $ORIG > $Q"; S svc power stayon false
-echo "scheduler restored to $(S cat $Q)" | tee -a "$L"

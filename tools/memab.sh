@@ -9,23 +9,23 @@
 # Output: tests/reports/memab/<tag>-<mode>/{round-N.txt,samples-N.csv,summary.txt}
 set -u
 T="${1:?tag}"; MODE="${2:-}"; N="${3:-3}"; shift $(( $# < 3 ? $# : 3 ))
-P="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$P/tools/local.env" ] && . "$P/tools/local.env"; export ANDROID_SERIAL
-R="${TSVBENCH_RUNNER:-$HOME/Projects/thinksmart-release-staging/pr/tsvbench/run-tsvbench.sh}"
+. "$(dirname "$0")/lib.sh"; P="$TSV_P"
+R="$TSVBENCH_RUNNER"
 THP=/sys/kernel/mm/transparent_hugepage/enabled
-S() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
-adb root >/dev/null 2>&1; adb wait-for-device
+adb_ready
 ORIG=$(S cat $THP | grep -oE '\[[a-z]+\]' | tr -d '[]')
 [ -n "$MODE" ] || MODE="$ORIG"
 O="$P/tests/reports/memab/$T-$MODE${LRU:+-lru$LRU}"; mkdir -p "$O"
+on_exit "S \"echo $ORIG > $THP\""
 S "echo $MODE > $THP"; now=$(S cat $THP | grep -oE '\[[a-z]+\]' | tr -d '[]')
 [ "$now" = "$MODE" ] || { echo "could not set THP mode $MODE (got $now)"; exit 1; }
 # optional MGLRU switch (kernel needs CONFIG_LRU_GEN): LRU=on|off
 LG=/sys/kernel/mm/lru_gen/enabled; LRU_ORIG=$(S cat $LG)
 if [ -n "${LRU:-}" ]; then
+  [ -n "$LRU_ORIG" ] && on_exit "S \"echo $LRU_ORIG > $LG\""
   S "echo $([ "$LRU" = on ] && echo y || echo n) > $LG"
   echo "MGLRU $LRU: $LG = $(S cat $LG) (was $LRU_ORIG)"; fi
-S svc power stayon true; S input keyevent KEYCODE_WAKEUP
+stayon
 VM='pgscan_kswapd|pgscan_direct|pgsteal_kswapd|pgsteal_direct|pswpin|pswpout|compact_stall|compact_fail|compact_success|thp_fault_alloc|thp_fault_fallback|thp_collapse_alloc|thp_split_page|allocstall_normal|allocstall_movable|workingset_refault_anon|workingset_refault_file'
 vmstat() { S cat /proc/vmstat | grep -E "^($VM) "; }
 # kernel threads are not found by pidof on Android: match /proc/*/comm instead
@@ -49,6 +49,4 @@ for i in $(seq 1 "$N"); do
   echo "$line" | tee -a "$O/summary.txt"
   grep -E '^memory|memory:' "$O/round-$i.txt" | head -3 | sed 's/^/    /' | tee -a "$O/summary.txt"
 done
-S "echo $ORIG > $THP"; S svc power stayon false
-[ -n "${LRU:-}" ] && [ -n "$LRU_ORIG" ] && S "echo $LRU_ORIG > $LG"
 echo "THP restored to $ORIG${LRU:+, MGLRU restored to $LRU_ORIG}" | tee -a "$O/summary.txt"

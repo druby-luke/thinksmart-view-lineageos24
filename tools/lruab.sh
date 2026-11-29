@@ -5,12 +5,10 @@
 # Output: tests/reports/memab/<tag>-b<N>-madvise-lru<mode>/ + tests/reports/memab/<tag>-lruab.txt
 set -u
 T="${1:?tag}"; N="${2:-3}"; ORDER="${3:-off on off on}"
-P="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$P/tools/local.env" ] && . "$P/tools/local.env"; export ANDROID_SERIAL
-export TSVBENCH_RUNNER="${TSVBENCH_RUNNER:-$HOME/Projects/tsvbench-repo/tools/run-tsvbench.sh}"
+. "$(dirname "$0")/lib.sh"; P="$TSV_P"
+export TSVBENCH_RUNNER
 KS=me.jxl.kiosk_satellite
 L="$P/tests/reports/memab/$T-lruab.txt"; mkdir -p "$(dirname "$L")"
-S() { adb shell "$@" 2>/dev/null | tr -d '\r'; }
 say() { echo "$(date '+%F %T') $*" | tee -a "$L"; }
 boot() { adb reboot; sleep 5; adb wait-for-device
   until [ "$(S getprop sys.boot_completed)" = 1 ]; do sleep 3; done

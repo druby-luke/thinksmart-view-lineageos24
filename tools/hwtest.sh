@@ -55,10 +55,11 @@ NTZ=$(echo "$TZ" | grep -c =); [ "$NTZ" -gt 0 ] && res thermal PASS "$NTZ zones,
 res display INFO "$(S wm size | tr '\n' ' ') $(S wm density | tr '\n' ' ')"
 BL=$(S 'ls -d /sys/class/backlight/* /sys/class/leds/lcd-backlight 2>/dev/null' | head -1)
 if [ -n "$BL" ]; then
-  OLD=$(S settings get system screen_brightness); S settings put system screen_brightness_mode 0
+  OLD=$(S settings get system screen_brightness); OLDM=$(S settings get system screen_brightness_mode)
+  S settings put system screen_brightness_mode 0
   S settings put system screen_brightness 20; sleep 1; B1=$(S cat "$BL/brightness")
   S settings put system screen_brightness 255; sleep 1; B2=$(S cat "$BL/brightness")
-  S settings put system screen_brightness "${OLD:-128}"
+  S settings put system screen_brightness "${OLD:-128}"; S settings put system screen_brightness_mode "${OLDM:-0}"
   [ -n "$B1" ] && [ "$B1" != "$B2" ] && res backlight PASS "$BL $B1->$B2" || res backlight FAIL "$BL did not change ($B1/$B2)"
 else res backlight FAIL "no backlight sysfs node"; fi
 GLES=$(R surfaceflinger dumpsys SurfaceFlinger | grep -m1 -i 'GLES:')

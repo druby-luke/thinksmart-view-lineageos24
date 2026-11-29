@@ -11,3 +11,12 @@ svc: exec 6 (/bin/rm -rf /data/misc/virtualizationservice)
 avc: hal_camera_default -> default_prop : file { read}
 # Same optional minigbm property probe, from cameraserver when the camera opens; the camera works without it.
 avc: cameraserver -> vendor_minigbm_prop : file { read}
+# App-side, not ROM defects (2026-11-29): Kiosk Satellite (untrusted_app) probes /sys/devices,
+# /sys/class/thermal and /proc/sys/vm/max_map_count; the WebView renderer (isolated_app) looks
+# up content_capture. Normal on any Android 17 device.
+avc: untrusted_app_34 -> sysfs : dir { read}
+avc: untrusted_app_34 -> proc_max_map_count : file { read}
+avc: isolated_app -> content_capture_service : service_manager { find}
+# Test tooling (tools/brightlog.sh reading backlight/iio sysfs while adbd briefly runs unrooted after a reboot)
+avc: shell -> vendor_sysfs_backlight : dir { search}
+avc: shell -> vendor_sysfs_iio : dir { search}

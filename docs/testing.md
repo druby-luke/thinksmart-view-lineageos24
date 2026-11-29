@@ -35,3 +35,21 @@ Still manual: how the screen looks (rendering glitches), speaker sound, the came
 - Mic 1 / Mic 2: working (1 kHz loopback earlier: 78.1 / 69.5 dB SNR)
 - Touch 0–799 × 0–1279, mute button and slider as power button, tap-to-wake: OK
 - Smoothness: launcher 8% janky frames (p50 15 ms), Settings p50 10 ms (was 52% / 25 ms and 19 ms)
+
+## A/B and diagnostic tools
+
+Used to measure the changes in this ROM. Most switch one thing at runtime, so both variants are measured on the same boot and the original state is restored at the end.
+
+| Tool | What |
+|---|---|
+| `tools/soak-gpu.sh <tag> <hours>` | Long-run stability: TsvBench loop with Night Light toggled and verified per round, GPU-fault/devcoredump capture. |
+| `tools/nlab.sh <tag>` | Night Light on/off A/B (verifies the colour transform is really active). |
+| `tools/memab.sh <tag> [always\|madvise\|never]`, `tools/lruab.sh <tag>` | Memory A/B with the TsvBench memory scene: THP mode, MGLRU (reboot per block), reclaim/PSI/kswapd/kill counts. |
+| `tools/ioab.sh <tag>` | I/O scheduler A/B (mq-deadline vs BFQ): app starts and jank with a heavy write/read load in the blkio background group. |
+| `tools/scaleab.sh <tag>` | DPU scaler A/B (`vendor.hwc.drm.scale_with_gpu` 1/0) with drm_hwcomposer counters and DPU kernel errors. |
+| `tools/brightlog.sh <tag> [s] [h]` | Adaptive-brightness logger: raw ALS, lux, auto-brightness target, setting and real backlight per sample. |
+| `tools/ksab.sh <tag>`, `tools/ksdecay.sh`, `tools/kstrace.sh`, `tools/ksfdopt.sh` | Kiosk Satellite: renderer/WebView-mode A/B on the real app, slowdown-with-use check, perfetto trace + summary, freedreno debug options. |
+| `tools/mesa-overlay.sh on <libgallium_dri.so> \| off` | Try a Mesa driver build without flashing (bind mount, gone after a reboot). |
+| `tools/gltest/msrtt_test.c` (`build.sh`) | Native GLES check of `EXT_multisampled_render_to_texture` (resolve, restore, sampling). |
+
+The smoothness benchmark apps (TsvBench and the Flutter companion) are at [druby-luke/tsvbench](https://github.com/druby-luke/tsvbench).
